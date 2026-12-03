@@ -2,69 +2,70 @@ const consumTotal = (lecturaSensor: number, recargaEnergia: number): number => {
   return lecturaSensor + recargaEnergia;
 }
 
-// Función con un parámetro y un valor de retorno.
-const saludar = (nombre: string): string => {
-  return `Hola, ${nombre}!`;
-}
+// ... (aquí van tal cual tus funciones saludar, calcularCuadrado, esPar,
+// presentar, multiplicar, calcularPromedio, describirUsuario y
+// obtenerEstadoProducto, que están bien)
 
-// Función que realiza un cálculo.
-const calcularCuadrado = (numero: number): number => {
-  return numero * numero;
-}
+let enegiaMazineger: number = 7000;
+let enegiaInstituto: number = 5000;
+const capacidaMaxima: number = 10000;
+const resevaInstituto: number = 1000;
 
-// Función que devuelve un booleano.
-const esPar = (numero: number): boolean => {
-  return numero % 2 === 0;
-}
-
-// Parámetro opcional.
-const presentar = (nombre: string, edad?: number): string => {
-  if (edad !== undefined) {
-    return `${nombre} tiene ${edad} años.`;
+function recargarMazineger(cantidadSolicitada: number): string {
+  if (!Number.isInteger(cantidadSolicitada) || cantidadSolicitada <= 0) {
+    return "Cantidad solicitada no válida. Debe ser un número entero positivo.";
   }
-  return `Me llamo ${nombre}.`;
-}
-
-// Parámetro con valor predeterminado.
-const multiplicar = (numero: number, factor: number = 2): number => {
-  return numero * factor;
-}
-
-// Función que procesa un arreglo.
-const calcularPromedio = (numeros: number[]): number => {
-  if (numeros.length === 0) {
-    return 0;
+  if (cantidadSolicitada > enegiaInstituto - resevaInstituto) {
+    const mensaje = `No se puede recargar la cantidad solicitada. El instituto no tiene suficiente energía de reserva ${resevaInstituto}.`;
+    console.log(mensaje);
+    return mensaje;
   }
-  const suma = numeros.reduce((total, numero) => total + numero, 0);
-  return suma / numeros.length;
-}
-
-// Función con if y una interfaz.
-interface Usuario {
-  nombre: string;
-  edad: number;
-}
-
-const describirUsuario = (usuario: Usuario): string => {
-  if (usuario.edad >= 18) {
-    return `${usuario.nombre} es mayor de edad.`;
+  if (enegiaMazineger + cantidadSolicitada > capacidaMaxima) {
+    const mensaje = "La recarga supera la capacidad máxima de Mazinger.";
+    console.log(mensaje);
+    return mensaje;
   }
-  return `${usuario.nombre} es menor de edad.`;
+
+  enegiaMazineger += cantidadSolicitada;
+  enegiaInstituto -= cantidadSolicitada;
+  console.log(`Energía total consumida: ${consumTotal(enegiaMazineger, enegiaInstituto)}`);
+  const mensaje = `Recarga exitosa. Energía de Mazinger: ${enegiaMazineger}, Energía del Instituto: ${enegiaInstituto}`;
+  console.log(mensaje);
+  return mensaje;
 }
 
-// Función que valida un producto usando if/else.
-interface Producto {
-  nombre: string;
-  precio: number;
-  enStock: boolean;
-}
+recargarMazineger(3000); // Recarga exitosa. Mazinger: 10000, Instituto: 2000
+recargarMazineger(5000); // No se puede recargar... reserva 1000.
 
-const obtenerEstadoProducto = (producto: Producto): string => {
-  if (!producto.enStock) {
-    return `${producto.nombre} no está disponible.`;
-  } else if (producto.precio <= 0) {
-    return `El precio de ${producto.nombre} no es válido.`;
+console.table({ enegiaMazineger, enegiaInstituto });
+
+function calcularPotencia(potencia: number, eficiencia: number, amplificador?: number): number {
+  let potenciaFinal: number = potencia * eficiencia;
+  if (amplificador !== undefined) {
+    potenciaFinal *= amplificador;
   }
-  return `${producto.nombre} está disponible por $${producto.precio}.`;
+  return potenciaFinal;
 }
 
+const potenciaBase: number = 200;
+const eficiencia1: number = 0.85;
+const potenciaConAmplificador: number = calcularPotencia(potenciaBase, eficiencia1, 1.2);
+console.log(`Potencia con amplificador: ${potenciaConAmplificador} kW`); // 204 kW
+const potenciaSinAmplificador: number = calcularPotencia(potenciaBase, eficiencia1);
+console.log(`Potencia sin amplificador: ${potenciaSinAmplificador} kW`); // 170 kW
+
+function calcularDistanciaVuelo(
+  energia: number, velocidad: number,
+  consumoMinuto: number = 200, reserva: number = 2500): number {
+  const energiaUtilizable: number = Math.max(0, energia - reserva);
+  const minutoVuelo: number = energiaUtilizable / consumoMinuto;
+  const horasVuelo: number = minutoVuelo / 60;
+  return velocidad * horasVuelo;
+}
+
+const energiaDisponible: number = 7000;
+const velocidadVuelo: number = 300; // en km/h
+const distanciaMaxima: number = calcularDistanciaVuelo(energiaDisponible, velocidadVuelo);
+console.log(`Distancia máxima de vuelo: ${distanciaMaxima.toFixed(2)} km`); // 112.50 km
+const distanciaMaximaConParametros: number = calcularDistanciaVuelo(energiaDisponible, velocidadVuelo, 250, 2000);
+console.log(`Distancia máxima de vuelo con parámetros personalizados: ${distanciaMaximaConParametros.toFixed(2)} km`); // 100.00 km

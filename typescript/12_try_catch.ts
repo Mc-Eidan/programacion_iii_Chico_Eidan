@@ -26,3 +26,4 @@ try{
 }catch(error){
     console.error('Error al calcular la energia restante :' ,error);
 }
+

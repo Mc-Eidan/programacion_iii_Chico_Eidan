@@ -1,0 +1,99 @@
+@host = http://localhost:2000/api
+
+### 1. Crear un post (usa un categoryId y un authorId reales)
+POST {{host}}/posts
+Content-Type: application/json
+
+{
+  "title": "Introducción a NestJS",
+  "content": "Contenido del artículo de prueba.",
+  "categoryId": "PEGA-AQUI-EL-ID-DE-CATEGORIA",
+  "authorId": "PEGA-AQUI-EL-ID-DE-USUARIO",
+  "published": true
+}
+
+### 2. Mismo título otra vez — el slug se autoincrementa
+POST {{host}}/posts
+Content-Type: application/json
+
+{
+  "title": "Introducción a NestJS",
+  "content": "Otro contenido distinto aqui.",
+  "categoryId": "PEGA-AQUI-EL-ID-DE-CATEGORIA"
+}
+
+### 3. Categoría inexistente — 404
+POST {{host}}/posts
+Content-Type: application/json
+
+{
+  "title": "Un titulo cualquiera",
+  "content": "Contenido suficientemente largo",
+  "categoryId": "00000000-0000-4000-8000-000000000000"
+}
+
+### 4. categoryId que no es UUID — 400
+POST {{host}}/posts
+Content-Type: application/json
+
+{ "title": "Un titulo", "content": "Contenido largo aqui", "categoryId": "abc" }
+
+### 5. Enviar un slug — 400 por forbidNonWhitelisted
+POST {{host}}/posts
+Content-Type: application/json
+
+{
+  "title": "Un titulo", "content": "Contenido largo aqui",
+  "categoryId": "PEGA-AQUI", "slug": "lo-pongo-yo"
+}
+
+### 6. Listar — cada post trae su categoría y su autor anidados
+GET {{host}}/posts
+
+### 7. Por slug
+GET {{host}}/posts/slug/introduccion-a-nestjs
+
+### 8. Cambiar de categoría
+PATCH {{host}}/posts/PEGA-AQUI-EL-ID
+Content-Type: application/json
+
+{ "categoryId": "OTRO-ID-DE-CATEGORIA" }
+
+### 9. Publicar
+PATCH {{host}}/posts/PEGA-AQUI-EL-ID
+Content-Type: application/json
+
+{ "published": true }
+
+### 10. Intentar borrar la categoría del post — 409 (página 5)
+DELETE {{host}}/categories/PEGA-AQUI-EL-ID-DE-CATEGORIA
+
+### ── Ejercicio propuesto ──
+
+### 11. Posts publicados de una categoría, por el slug de la categoría
+GET {{host}}/posts/categoria/programacion-web
+
+### 12. Categorías con su postsCount
+GET {{host}}/categories
+
+### 13. Post con extracto propio (sin "excerpt" se genera solo)
+POST {{host}}/posts
+Content-Type: application/json
+
+{
+  "title": "Post con extracto",
+  "content": "Contenido largo del artículo de prueba.",
+  "excerpt": "Este extracto lo escribí yo",
+  "categoryId": "PEGA-AQUI-EL-ID-DE-CATEGORIA"
+}
+
+### 14. Publicar sin autor — 400
+POST {{host}}/posts
+Content-Type: application/json
+
+{
+  "title": "Post sin autor",
+  "content": "Contenido suficientemente largo",
+  "categoryId": "PEGA-AQUI-EL-ID-DE-CATEGORIA",
+  "published": true
+}

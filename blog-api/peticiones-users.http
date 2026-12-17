@@ -1,0 +1,122 @@
+@host = http://localhost:2000/api
+
+### 1. Crear un usuario
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "ana",
+  "email": "ana@correo.com",
+  "password": "clave12345"
+}
+
+### 2. La respuesta NO debe traer "password"
+
+### 3. Crear un administrador
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "email": "admin@correo.com",
+  "password": "admin12345",
+  "role": "admin"
+}
+
+### 4. Correo repetido — 409
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "otra",
+  "email": "ana@correo.com",
+  "password": "clave12345"
+}
+
+### 5. Usuario repetido — 409 con otro mensaje
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "ana",
+  "email": "distinto@correo.com",
+  "password": "clave12345"
+}
+
+### 6. Correo inválido y contraseña corta — 400 con ambos mensajes
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "pepe",
+  "email": "no-es-un-correo",
+  "password": "123"
+}
+
+### 7. Rol inválido — 400 del @IsIn
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "pepe",
+  "email": "pepe@correo.com",
+  "password": "clave12345",
+  "role": "superadmin"
+}
+
+### 8. Listar
+GET {{host}}/users
+
+### 9. Uno por id (pégalo del paso 1)
+GET {{host}}/users/PEGA-AQUI-EL-ID
+
+### 10. Cambiar el correo
+PATCH {{host}}/users/PEGA-AQUI-EL-ID
+Content-Type: application/json
+
+{ "email": "ana.nueva@correo.com" }
+
+### 11. Cambiar la contraseña — el hash debe cambiar en la base
+PATCH {{host}}/users/PEGA-AQUI-EL-ID
+Content-Type: application/json
+
+{ "password": "otraclave123" }
+
+### 12. Desactivar
+PATCH {{host}}/users/PEGA-AQUI-EL-ID/desactivar
+
+### 13. id mal formado — 400
+GET {{host}}/users/abc
+
+### 14. UUID válido inexistente — 404
+GET {{host}}/users/00000000-0000-4000-8000-000000000000
+
+### 15. Eliminar — 204
+DELETE {{host}}/users/PEGA-AQUI-EL-ID
+
+### ── Ejercicio propuesto ──
+
+### 16. Buscar por nombre de usuario
+GET {{host}}/users/username/admin
+
+### 17. Nombre de usuario inexistente — 404
+GET {{host}}/users/username/noexiste
+
+### 18. "ADMIN" choca con "admin" — 409
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "ADMIN",
+  "email": "admin2@correo.com",
+  "password": "admin12345"
+}
+
+### 19. Desactivar al último administrador — 409
+PATCH {{host}}/users/PEGA-AQUI-EL-ID-DEL-ADMIN/desactivar
+
+### 20. Eliminar al último administrador — 409
+DELETE {{host}}/users/PEGA-AQUI-EL-ID-DEL-ADMIN
+
+### 21. Estadísticas
+GET {{host}}/users/estadisticas
